@@ -9,7 +9,7 @@ import { Snackbar } from '@/components/ui/Snackbar';
 import type { ChecklistItem, Companion, ID, Trip } from '@/data/models';
 import { DEFAULT_CHECKLIST, MAX_CHECKLIST_TEXT } from '@/data/rules/checklist';
 import { useChecklistStore } from '@/features/checklist/checklistStore';
-import { checklistProgress, splitChecklistInput } from '@/features/checklist/checklistDisplay';
+import { splitChecklistInput } from '@/features/checklist/checklistDisplay';
 import { useChecklist } from '@/features/checklist/useChecklist';
 import { useExpenses } from '@/features/expenses/useExpenses';
 import { useMyCompanion } from '@/features/sharing/useMyCompanion';
@@ -66,7 +66,6 @@ export function TripChecklist({ trip }: { trip: Trip }) {
   const shown = canFilter && mineOnly ? items.filter((item) => item.assigneeId === me.id) : items;
   const toPack = shown.filter((item) => !item.checked);
   const packed = shown.filter((item) => item.checked);
-  const progress = checklistProgress(items);
   const editing = sheet && typeof sheet === 'object' ? items.find((i) => i.id === sheet.edit) : undefined;
 
   const row = (item: ChecklistItem) => (
@@ -124,32 +123,24 @@ export function TripChecklist({ trip }: { trip: Trip }) {
   } else {
     content = (
       <>
-        <section aria-label="준비 상황" className="px-4 pt-3">
-          <div className="flex min-h-11 items-center gap-3">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-gray-100" aria-hidden="true">
-              <div
-                className="h-full rounded-full bg-brand-500 transition-[width]"
-                style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
-              />
-            </div>
-            {canFilter && (
-              <button
-                type="button"
-                aria-pressed={mineOnly}
-                onClick={() => setMineOnly((on) => !on)}
-                className={`-my-2 flex h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${
-                  mineOnly ? 'text-brand-600' : 'text-gray-500'
-                }`}
+        {canFilter && (
+          <div className="flex justify-end px-4 pt-3">
+            <button
+              type="button"
+              aria-pressed={mineOnly}
+              onClick={() => setMineOnly((on) => !on)}
+              className={`flex h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold ${
+                mineOnly ? 'text-brand-600' : 'text-gray-500'
+              }`}
+            >
+              <span
+                className={`rounded-full px-3 py-1 ${mineOnly ? 'bg-brand-50' : 'bg-gray-100'}`}
               >
-                <span
-                  className={`rounded-full px-3 py-1 ${mineOnly ? 'bg-brand-50' : 'bg-gray-100'}`}
-                >
-                  내 담당만
-                </span>
-              </button>
-            )}
+                내 담당만
+              </span>
+            </button>
           </div>
-        </section>
+        )}
 
         <section aria-label="챙길 것" className="px-4 pt-3">
           {toPack.length > 0 ? (
